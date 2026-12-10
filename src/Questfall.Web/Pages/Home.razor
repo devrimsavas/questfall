@@ -1,0 +1,85 @@
+@page "/"
+@using System.Runtime.InteropServices.JavaScript
+@implements IDisposable
+@inject NavigationManager Navigation
+
+<PageTitle>Questfall - The Endless Keep</PageTitle>
+
+<main class="stage">
+    <div class="toolbar">
+        <button type="button" class="@(_sound ? "" : "off")" @onclick="ToggleSound">SOUND: @(_sound ? "ON" : "OFF")</button>
+        <button type="button" class="@(_crt ? "" : "off")" @onclick="ToggleCrt">CRT: @(_crt ? "ON" : "OFF")</button>
+        <span class="hint">ARROWS move &middot; A attack &middot; R run &middot; P potion &middot; H help</span>
+    </div>
+
+    <div id="screen-wrap" class="crt">
+        <canvas id="screen" width="320" height="200" aria-label="Questfall game screen"></canvas>
+    </div>
+
+    <div class="touch" aria-label="Touch controls">
+        <div class="pad">
+            <button type="button" data-key="ArrowUp" class="up">&#9650;</button>
+            <button type="button" data-key="ArrowLeft" class="left">&#9664;</button>
+            <button type="button" data-key="ArrowRight" class="right">&#9654;</button>
+            <button type="button" data-key="ArrowDown" class="down">&#9660;</button>
+        </div>
+        <div class="actions">
+            <button type="button" data-key="Enter">OK</button>
+            <button type="button" data-key="KeyA">ATK</button>
+            <button type="button" data-key="KeyR">RUN</button>
+            <button type="button" data-key="KeyP">POT</button>
+            <button type="button" data-key="Escape">ESC</button>
+            <button type="button" data-key="KeyH">?</button>
+        </div>
+    </div>
+</main>
+
+@code {
+    private static bool _moduleLoaded;
+    private bool _sound = true;
+    private bool _crt = true;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || !OperatingSystem.IsBrowser()) return;
+        if (!_moduleLoaded)
+        {
+            await JSHost.ImportAsync("vga", "../js/vga.js");
+            _moduleLoaded = true;
+        }
+        _sound = Interop.Setting("sound", true);
+        _crt = Interop.Setting("crt", true);
+        StateHasChanged();
+        Interop.Init(SeedFromAddress());
+        Interop.Start();
+    }
+
+    /// <summary>?seed=123 in the address replays the same keep; otherwise a new one.</summary>
+    private int SeedFromAddress()
+    {
+        var query = new Uri(Navigation.Uri).Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries);
+        foreach (var part in query)
+        {
+            var kv = part.Split('=');
+            if (kv.Length == 2 && kv[0] == "seed" && int.TryParse(kv[1], out int seed) && seed > 0) return seed;
+        }
+        return Random.Shared.Next(1, int.MaxValue);
+    }
+
+    private void ToggleSound()
+    {
+        _sound = !_sound;
+        Interop.SetSetting("sound", _sound);
+    }
+
+    private void ToggleCrt()
+    {
+        _crt = !_crt;
+        Interop.SetSetting("crt", _crt);
+    }
+
+    public void Dispose()
+    {
+        if (_moduleLoaded && OperatingSystem.IsBrowser()) Interop.Stop();
+    }
+}

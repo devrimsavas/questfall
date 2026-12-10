@@ -1,0 +1,48 @@
+@page "/about"
+
+<PageTitle>About - Questfall</PageTitle>
+
+<main class="page">
+    <h1>About Questfall</h1>
+    <p class="lead">
+        Every game begins with a quest drawn at random: rescue the princess, find the Golden Sword,
+        slay ten goblins or slay the Fire Dragon. Then the Endless Keep opens, room by room, for as
+        long as it takes.
+    </p>
+
+    <h2>How to play</h2>
+    <ul>
+        <li><strong>Arrows or WASD</strong> move from room to room. <strong>A</strong> or <strong>Enter</strong> attacks, <strong>R</strong> runs back the way you came, <strong>P</strong> drinks a potion, <strong>1&ndash;4</strong> buy from a merchant, <strong>H</strong> shows help.</li>
+        <li>Every step eats one ration and heals one hit point. When the food runs out you starve, so keep an eye on your pack.</li>
+        <li>The deeper you go, the stronger the monsters and the better the loot. Before every fight you see your chance to win and to run.</li>
+        <li>Scrolls on the floor tell you where your goal lies. Shrines heal, chests hold gold, gear and potions, and merchants sell food, potions and better weapons and armour.</li>
+    </ul>
+
+    <h2>How it works</h2>
+    <p>
+        The keep has no end and is never stored. Every room, its doors, its monsters and its treasure
+        are computed from the game's seed and the room's position, so the same seed always builds the
+        same keep. Only what you change (a monster slain, a chest opened) is remembered.
+    </p>
+    <p>
+        The doors form a maze in which every room has a way back to the entrance, so wherever the goal
+        lies, it can be reached. The princess's tower lies 30 to 60 rooms from the entrance, the
+        dragon's lair 50 to 90. The Golden Sword cannot appear in the first twenty rooms, and after that
+        it becomes more likely with every chest and every champion.
+    </p>
+    <p>
+        The whole game is written in C#: the rules, the maze, the combat and the drawing. It runs in the
+        browser with Blazor WebAssembly. The screen is a 320&times;200 VGA framebuffer with a 256-colour
+        palette, like the DOS games of the early nineties. The C# code writes palette numbers into it, and
+        a few lines of JavaScript copy it to the canvas. Torch flames and fountain water are animated
+        by rotating palette colours, the old trick of that era.
+    </p>
+
+    <h2>Credits</h2>
+    <p>
+        Questfall by Devrim Savas, 2026. Built with C#, .NET 9 and Blazor WebAssembly; tested with xUnit.<br />
+        In the spirit of <em>Rogue</em> (1980) and the dungeon crawlers that followed it.<br />
+        8&times;8 font: <em>font8x8</em> by Daniel Hepper, public domain, based on the IBM PC BIOS font.
+    </p>
+    <p><NavLink class="button" href="">&larr; BACK TO THE KEEP</NavLink></p>
+</main>
