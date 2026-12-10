@@ -78,6 +78,8 @@ public sealed class Game
     public int Kills { get; private set; }
     public int RoomsVisited { get; private set; }
     public int Deepest { get; private set; }
+    /// <summary>The last clue the hero read, for the quest journal.</summary>
+    public string? LastClue { get; private set; }
     /// <summary>What ended the game, for the final screen.</summary>
     public string Ending { get; private set; } = "";
     private int _fromX;
@@ -451,7 +453,8 @@ public sealed class Game
                 break;
             case RoomKind.Clue:
                 Emit(GameEvent.Clue);
-                Say(Quest.Clue(x, y));
+                LastClue = Quest.Clue(x, y);
+                Say(LastClue);
                 break;
             case RoomKind.Goal:
                 Win(Quest.Kind == QuestKind.RescuePrincess

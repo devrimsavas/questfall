@@ -9,7 +9,15 @@
     <div class="toolbar">
         <button type="button" class="@(_sound ? "" : "off")" @onclick="ToggleSound">SOUND: @(_sound ? "ON" : "OFF")</button>
         <button type="button" class="@(_crt ? "" : "off")" @onclick="ToggleCrt">CRT: @(_crt ? "ON" : "OFF")</button>
-        <span class="hint">ARROWS move &middot; A attack &middot; R run &middot; P potion &middot; H help</span>
+        <button type="button" @onclick="OpenQuest">QUEST</button>
+        <span class="zoom" role="group" aria-label="Screen size">
+            ZOOM
+            @foreach (var z in Zooms)
+            {
+                <button type="button" class="@(z == _zoom ? "active" : "")" @onclick="() => ChangeZoom(z)">@(z == "fit" ? "FIT" : z + "x")</button>
+            }
+        </span>
+        <span class="hint">ARROWS move &middot; A attack &middot; R run &middot; P potion &middot; Q quest &middot; H help</span>
     </div>
 
     <div id="screen-wrap" class="crt">
@@ -38,6 +46,8 @@
     private static bool _moduleLoaded;
     private bool _sound = true;
     private bool _crt = true;
+    private string _zoom = "fit";
+    private static readonly string[] Zooms = ["fit", "2", "3", "4"];
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -49,6 +59,7 @@
         }
         _sound = Interop.Setting("sound", true);
         _crt = Interop.Setting("crt", true);
+        _zoom = Interop.GetZoom();
         StateHasChanged();
         Interop.Init(SeedFromAddress());
         Interop.Start();
@@ -70,6 +81,14 @@
     {
         _sound = !_sound;
         Interop.SetSetting("sound", _sound);
+    }
+
+    private void OpenQuest() => Interop.Key("KeyQ");
+
+    private void ChangeZoom(string zoom)
+    {
+        _zoom = zoom;
+        Interop.SetZoom(zoom);
     }
 
     private void ToggleCrt()

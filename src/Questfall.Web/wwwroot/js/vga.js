@@ -37,6 +37,34 @@ export function setSetting(name, value) {
   if (name === "crt") document.getElementById("screen-wrap")?.classList.toggle("crt", value);
 }
 
+const ZOOMS = ["fit", "2", "3", "4"];
+
+/** Screen size: "fit" fills the window; "2", "3", "4" are sharp whole multiples of 320x200. */
+export function zoom() {
+  try {
+    const z = localStorage.getItem("questfall.zoom");
+    return ZOOMS.includes(z) ? z : "fit";
+  } catch {
+    return "fit";
+  }
+}
+
+export function setZoom(z) {
+  if (!ZOOMS.includes(z)) z = "fit";
+  try {
+    localStorage.setItem("questfall.zoom", z);
+  } catch {
+    // Lasts for this visit only.
+  }
+  applyZoom(z);
+}
+
+function applyZoom(z) {
+  const wrap = document.getElementById("screen-wrap");
+  if (!wrap) return;
+  ZOOMS.forEach((name) => wrap.classList.toggle(`zoom-${name}`, name === z));
+}
+
 // ---------------------------------------------------------------- the screen
 
 async function getExports() {
@@ -82,6 +110,7 @@ export async function start() {
   image = ctx.createImageData(W, H);
   rgba = image.data;
   document.getElementById("screen-wrap")?.classList.toggle("crt", setting("crt", true));
+  applyZoom(zoom());
   bindKeys();
   bindTouch();
   if (!running) {
@@ -99,12 +128,17 @@ export function stop() {
 const HANDLED = new Set([
   "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyW", "KeyA", "KeyS", "KeyD", "Enter", "NumpadEnter", "Space",
   "KeyR", "KeyF", "KeyP", "KeyH", "F1", "Escape", "Backspace", "Digit1", "Digit2", "Digit3", "Digit4", "KeyN",
-  "Numpad1", "Numpad2", "Numpad3", "Numpad4", "Numpad6", "Numpad8",
+  "Numpad1", "Numpad2", "Numpad3", "Numpad4", "Numpad6", "Numpad8", "KeyQ",
 ]);
 
 function bindKeys() {
   if (keysBound) return;
   keysBound = true;
+  // Toolbar buttons should not keep the focus, or Enter would press them again.
+  document.addEventListener("click", (e) => {
+    const b = e.target instanceof Element ? e.target.closest(".toolbar button") : null;
+    if (b instanceof HTMLElement) b.blur();
+  });
   window.addEventListener("keydown", (e) => {
     if (!running || !document.getElementById("screen")) return;
     if (e.target instanceof HTMLElement && ["INPUT", "TEXTAREA", "BUTTON", "A"].includes(e.target.tagName) && e.code === "Enter") return;

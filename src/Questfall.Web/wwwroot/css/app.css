@@ -102,7 +102,7 @@ a {
 }
 
 .toolbar {
-  width: min(100%, 1040px);
+  width: min(100%, 1280px);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -115,16 +115,45 @@ a {
   color: var(--muted);
 }
 
+.toolbar .zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 6px;
+}
+
+.toolbar .zoom button {
+  padding: 6px 8px;
+}
+
+.toolbar button.active {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
 /* The 320x200 screen, shown at the 4:3 shape a VGA monitor gave it. */
 #screen-wrap {
   position: relative;
-  width: min(100%, 1040px, calc((100vh - 150px) * 4 / 3));
+  width: min(100%, calc((100vh - 150px) * 4 / 3));
   aspect-ratio: 4 / 3;
   background: #000;
   border: 1px solid #000;
   border-radius: 6px;
   overflow: hidden;
   box-shadow: 0 0 0 8px #241c16, 0 0 0 9px var(--edge), 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* Whole multiples keep every pixel the same size (200 lines x 1.2 for the 4:3 shape). */
+#screen-wrap.zoom-2 {
+  width: min(100%, 640px);
+}
+#screen-wrap.zoom-3 {
+  width: min(100%, 960px);
+}
+#screen-wrap.zoom-4 {
+  width: min(100%, 1280px);
 }
 
 #screen {

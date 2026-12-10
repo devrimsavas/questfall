@@ -24,10 +24,12 @@ shrines heal, chests hold gold, gear and potions, and merchants sell food and be
 | R | Run back the way you came |
 | P | Drink a healing potion |
 | 1-4 | Buy from a merchant |
+| Q | Quest journal: the story, your progress and the last clue |
 | H | Help |
 | N | Another quest (on the title screen) |
 
-On phones and tablets, touch buttons appear under the screen. `?seed=123` in the address builds the same
+The toolbar above the screen turns sound and the CRT effect on and off, opens the quest journal and sets the
+zoom: FIT fills the window, 2x, 3x and 4x keep every pixel sharp. On phones and tablets, touch buttons appear under the screen. `?seed=123` in the address builds the same
 keep again.
 
 ## How it works

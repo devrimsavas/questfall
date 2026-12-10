@@ -19,6 +19,7 @@ public enum Key
     Three,
     Four,
     NewQuest,
+    Quest,
 }
 
 public enum Screen
@@ -71,6 +72,7 @@ public sealed class GameView
     public Game Game { get; private set; }
     public Screen Current { get; private set; } = Vga.Screen.Title;
     public bool HelpOpen { get; private set; }
+    public bool JournalOpen { get; private set; }
 
     /// <summary>Game events since the last call (for sounds), plus "Start" style UI events.</summary>
     public List<GameEvent> DrainEvents()
@@ -86,15 +88,22 @@ public sealed class GameView
         Current = Vga.Screen.Title;
         _endAt = -1;
         HelpOpen = false;
+        JournalOpen = false;
     }
 
     // ---------------------------------------------------------------- input
 
     public void Press(Key key)
     {
-        if (HelpOpen)
+        if (HelpOpen || JournalOpen)
         {
             HelpOpen = false;
+            JournalOpen = false;
+            return;
+        }
+        if (key == Key.Quest && Current == Vga.Screen.Play && _endAt < 0)
+        {
+            JournalOpen = true;
             return;
         }
         if (key == Key.Help && Current != Vga.Screen.End)
@@ -188,6 +197,7 @@ public sealed class GameView
                 DrawEnd(fb);
                 break;
         }
+        if (JournalOpen && Current == Vga.Screen.Play) DrawJournal(fb);
         if (HelpOpen) DrawHelp(fb);
     }
 
@@ -343,7 +353,7 @@ public sealed class GameView
         y += 16;
         Bar(fb, x + 4, y, "HP", h.Hp, h.MaxHp, (byte)(h.Hp * 4 < h.MaxHp ? Palette.Blood + 11 : Palette.Blood + 8));
         y += 14;
-        Bar(fb, x + 4, y, "FD", h.Food, Hero.MaxFood, (byte)(h.Food <= 5 ? Palette.Gold + 14 : Palette.Gold + 9));
+        Bar(fb, x + 4, y, "FOOD", h.Food, Hero.MaxFood, (byte)(h.Food <= 5 ? Palette.Gold + 14 : Palette.Gold + 9));
         y += 14;
         fb.Text(x + 4, y, $"LV {h.Level}", Ink);
         fb.Text(x + 52, y, $"XP{Pct(h)}", Dim);
@@ -380,8 +390,8 @@ public sealed class GameView
     private static void Bar(Framebuffer fb, int x, int y, string label, int value, int max, byte color)
     {
         fb.Text(x, y, label, Ink);
-        int bx = x + 20;
-        int w = 56;
+        int bx = x + 36;
+        int w = 40;
         fb.Fill(bx, y, w, 8, Palette.Gray + 2);
         int fill = max > 0 ? (int)Math.Round(w * Math.Clamp(value / (double)max, 0, 1)) : 0;
         fb.Fill(bx, y, fill, 8, color);
@@ -590,6 +600,50 @@ public sealed class GameView
         if (((int)(_time * 2)) % 2 == 0) fb.TextCentered(160, 162, "ENTER: A NEW QUEST", Palette.Gold + 14);
     }
 
+    private void DrawJournal(Framebuffer fb)
+    {
+        var g = Game;
+        var q = g.Quest;
+        fb.Shade(0, 0, Framebuffer.Width, Framebuffer.Height, DarkMap);
+        Frame(fb, 20, 12, 280, 176);
+        Sprites.Scroll.Draw(fb, 28, 18, Looks.Item);
+        fb.Text(46, 21, "QUEST JOURNAL", Title);
+        fb.HLine(26, 34, 268, Palette.Stone + 6);
+        fb.Text(30, 40, q.Title.ToUpperInvariant(), Palette.Gold + 14);
+        int y = 54;
+        foreach (var line in Framebuffer.Wrap(q.Story, 32))
+        {
+            fb.Text(30, y, line, Ink);
+            y += 10;
+        }
+        y += 4;
+        string progress = q.Kind switch
+        {
+            QuestKind.SlayGoblins => $"Goblins slain: {Math.Min(q.GoblinsSlain, Quest.GoblinsToSlay)} of {Quest.GoblinsToSlay}",
+            QuestKind.GoldenSword => World.Distance(g.Hero.X, g.Hero.Y) < Quest.SwordMinDistance && g.Deepest < Quest.SwordMinDistance
+                ? $"Go deeper: past room {Quest.SwordMinDistance}"
+                : "Search chests and champions",
+            _ => g.LastClue is null ? "Find a scroll for a clue" : "Follow the last clue",
+        };
+        fb.Text(30, y, progress, Good);
+        y += 14;
+        fb.Text(30, y, "LAST CLUE", Dim);
+        y += 10;
+        foreach (var line in Framebuffer.Wrap(g.LastClue ?? "None yet. Scrolls lie in some rooms.", 32))
+        {
+            fb.Text(30, y, line, Ink);
+            y += 10;
+        }
+        int sy = 156;
+        fb.HLine(26, sy - 4, 268, Palette.Stone + 6);
+        fb.Text(30, sy, $"DEPTH {World.Distance(g.Hero.X, g.Hero.Y)}", Ink);
+        fb.Text(116, sy, $"DEEPEST {g.Deepest}", Ink);
+        fb.Text(222, sy, $"TURN {g.Turns}", Ink);
+        fb.Text(30, sy + 10, $"ROOMS {g.RoomsVisited}", Ink);
+        fb.Text(116, sy + 10, $"SLAIN {g.Kills}", Ink);
+        fb.TextCentered(160, 178, "ANY KEY TO CLOSE", Dim);
+    }
+
     private static void DrawHelp(Framebuffer fb)
     {
         fb.Shade(0, 0, Framebuffer.Width, Framebuffer.Height, DarkMap);
@@ -602,6 +656,7 @@ public sealed class GameView
             "R            run away",
             "P            drink a potion",
             "1-4          buy (merchant)",
+            "Q            quest journal",
             "",
             "Each step eats 1 food and",
             "heals 1 HP. No food: you starve.",

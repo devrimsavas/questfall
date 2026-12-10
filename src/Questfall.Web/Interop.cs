@@ -39,6 +39,12 @@ public static partial class Interop
     [JSImport("setSetting", "vga")]
     internal static partial void SetSetting(string name, bool value);
 
+    [JSImport("zoom", "vga")]
+    internal static partial string GetZoom();
+
+    [JSImport("setZoom", "vga")]
+    internal static partial void SetZoom(string zoom);
+
     public static bool Ready => _view is not null;
 
     public static void Init(int seed)
@@ -83,6 +89,7 @@ public static partial class Interop
             "Digit3" or "Numpad3" => Vga.Key.Three,
             "Digit4" => Vga.Key.Four,
             "KeyN" => Vga.Key.NewQuest,
+            "KeyQ" => Vga.Key.Quest,
             _ => null,
         };
         if (key is null) return;
